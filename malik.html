@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramiz AI Assistant</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #ffba08;
+            --danger: #f94144;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+        }
+
+        .language-selector {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 0.5rem;
+            color: white;
+            outline: none;
+        }
+
+        .language-selector option {
+            color: var(--dark);
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            padding: 1rem;
+            height: calc(100vh - 80px);
+            position: sticky;
+            top: 80px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .sidebar-menu i {
+            margin-right: 0.5rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: calc(100vh - 80px);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: none;
+            z-index: 1000;
+        }
+
+        .feature-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .feature-section.active {
+            display: block;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            margin-right: 1rem;
+        }
+
+        .task-text {
+            flex: 1;
+        }
+
+        .task-completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            outline: none;
+        }
+
+        .input-group button {
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+
+        .voice-message {
+            display: flex;
+            align-items: center;
+            background-color: #f0f0f0;
+            border-radius: 50px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .voice-icon {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+
+        .voice-status {
+            flex: 1;
+        }
+
+        .note-editor {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .note-editor textarea {
+            width: 100%;
+            height: 200px;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            resize: vertical;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .note-card {
+            background-color: #fffacd;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            position: relative;
+            box-shadow: var(--box-shadow);
+        }
+
+        .note-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-content {
+            font-size: 0.9rem;
+        }
+
+        .note-actions {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+        }
+
+        .note-actions button {
+            background: none;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .weather-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .weather-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .temperature {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .weather-description {
+            margin-top: 0.5rem;
+            text-transform: capitalize;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 0.5rem;
+            background-color: #f0f0f0;
+            border-radius: var(--border-radius);
+        }
+
+        .calendar-day {
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+        }
+
+        .calendar-day:hover {
+            background-color: #f0f0f0;
+        }
+
+        .calendar-day.event {
+            background-color: #e6f7ff;
+            color: var(--primary);
+        }
+
+        .calendar-day.today {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .event-list {
+            margin-top: 1rem;
+        }
+
+        .event-item {
+            padding: 0.75rem;
+            border-left: 3px solid var(--primary);
+            background-color: #f9f9f9;
+            margin-bottom: 0.5rem;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+
+        .event-time {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Dark mode */
+        body.dark-mode {
+            background-color: var(--dark);
+            color: var(--light);
+        }
+
+        body.dark-mode .sidebar,
+        body.dark-mode .card,
+        body.dark-mode .note-card {
+            background-color: #343a40;
+            color: var(--light);
+        }
+
+        body.dark-mode .task-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                order: 2;
+            }
+
+            .content {
+                height: auto;
+                order: 1;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .sidebar-menu li {
+                flex-shrink: 0;
+                margin-right: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-robot"></i>
+            <span>Ramiz AI Assistant</span>
+        </div>
+        <div>
+            <select id="languageSelector" class="language-selector">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="it">Italiano</option>
+                <option value="pt">Português</option>
+                <option value="ru">Русский</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+                <option value="ar">العربية</option>
+            </select>
+            <button id="darkModeToggle" class="btn" style="margin-left: 10px;">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <nav class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active" data-section="dashboard"><i class="fas fa-home"></i> <span data-i18n="dashboard">Dashboard</span></a></li>
+                <li><a href="#tasks" data-section="tasks"><i class="fas fa-tasks"></i> <span data-i18n="tasks">Tasks</span></a></li>
+                <li><a href="#notes" data-section="notes"><i class="fas fa-sticky-note"></i> <span data-i18n="notes">Notes</span></a></li>
+                <li><a href="#calendar" data-section="calendar"><i class="fas fa-calendar"></i> <span data-i18n="calendar">Calendar</span></a></li>
+                <li><a href="#reminders" data-section="reminders"><i class="fas fa-bell"></i> <span data-i18n="reminders">Reminders</span></a></li>
+                <li><a href="#voice" data-section="voice"><i class="fas fa-microphone"></i> <span data-i18n="voiceAssistant">Voice Assistant</span></a></li>
+                <li><a href="#weather" data-section="weather"><i class="fas fa-cloud-sun"></i> <span data-i18n="weather">Weather</span></a></li>
+                <li><a href="#settings" data-section="settings"><i class="fas fa-cog"></i> <span data-i18n="settings">Settings</span></a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="feature-section active">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="welcome">Welcome to Ramiz AI Assistant</h2>
+                    <p data-i18n="welcomeMessage">Your personal assistant to help you manage your daily tasks, notes, and schedule.</p>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title" data-i18n="quickStats">Quick Stats</h2>
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap;">
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2rem; color: var(--primary);" id="pendingTasksCount">0</div>
+                            <div data-i18n="pendingTasks">Pending Tasks</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2rem; color: var(--success);" id="completedTasksCount">0</div>
+                            <div data-i18n="completedTasks">Completed Tasks</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2rem; color: var(--warning);" id="notesCount">0</div>
+                            <div data-i18n="notes">Notes</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2rem; color: var(--accent);" id="upcomingEventsCount">0</div>
+                            <div data-i18n="upcomingEvents">Upcoming Events</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title" data-i18n="todaySchedule">Today's Schedule</h2>
+                    <div id="todayEventsList" class="event-list">
+                        <!-- Today's events will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="taskManager">Task Manager</h2>
+                    <div class="input-group">
+                        <input type="text" id="taskInput" placeholder="Enter a new task..." data-i18n-placeholder="enterTask">
+                        <button class="btn" id="addTaskBtn" data-i18n="add">Add</button>
+                    </div>
+                    <ul class="task-list" id="taskList">
+                        <!-- Tasks will be populated by JavaScript -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Notes Section -->
+            <section id="notes" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="noteTaking">Note Taking</h2>
+                    <div class="note-editor">
+                        <input type="text" id="noteTitle" placeholder="Note title..." data-i18n-placeholder="noteTitle">
+                        <textarea id="noteContent" placeholder="Write your note here..." data-i18n-placeholder="writeNote"></textarea>
+                        <button class="btn" id="saveNoteBtn" data-i18n="saveNote">Save Note</button>
+                    </div>
+                    <div class="notes-grid" id="notesGrid">
+                        <!-- Notes will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar Section -->
+            <section id="calendar" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title">Calendar</h2>
+                    <div id="calendarView"></div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title" data-i18n="addEvent">Add Event</h2>
+                    <div class="input-group" style="flex-direction: column;">
+                        <input type="text" id="eventTitle" placeholder="Event title" data-i18n-placeholder="eventTitle" style="margin-bottom: 0.5rem; border-radius: var(--border-radius);">
+                        <input type="datetime-local" id="eventDateTime" style="margin-bottom: 0.5rem; padding: 0.75rem; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                        <button class="btn" id="addEventBtn" data-i18n="addEvent">Add Event</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reminders Section -->
+            <section id="reminders" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="reminders">Reminders</h2>
+                    <div class="input-group" style="flex-direction: column;">
+                        <input type="text" id="reminderText" placeholder="Reminder text" data-i18n-placeholder="reminderText" style="margin-bottom: 0.5rem; border-radius: var(--border-radius);">
+                        <input type="datetime-local" id="reminderDateTime" style="margin-bottom: 0.5rem; padding: 0.75rem; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                        <button class="btn" id="addReminderBtn" data-i18n="addReminder">Add Reminder</button>
+                    </div>
+                    <div id="remindersList" class="event-list">
+                        <!-- Reminders will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Voice Assistant Section -->
+            <section id="voice" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="voiceAssistant">Voice Assistant</h2>
+                    <div class="voice-message">
+                        <div class="voice-icon" id="voiceToggle">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <div class="voice-status" id="voiceStatus" data-i18n="clickToStart">Click the microphone to start listening</div>
+                    </div>
+                    <div id="voiceOutput"></div>
+                </div>
+            </section>
+
+            <!-- Weather Section -->
+            <section id="weather" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="weatherForecast">Weather Forecast</h2>
+                    <div class="weather-card" id="weatherInfo">
+                        <div class="weather-icon">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                        <div class="temperature">--°C</div>
+                        <div class="weather-description" data-i18n="loadingWeather">Loading weather data...</div>
+                        <div class="location" id="locationDisplay"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="feature-section">
+                <div class="card">
+                    <h2 class="card-title" data-i18n="settings">Settings</h2>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="userName" data-i18n="yourName">Your Name:</label>
+                        <input type="text" id="userName" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: var(--border-radius); margin-top: 0.5rem;">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="userLocation" data-i18n="yourLocation">Your Location (for weather):</label>
+                        <input type="text" id="userLocation" placeholder="e.g., New York, London, Tokyo" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: var(--border-radius); margin-top: 0.5rem;" data-i18n-placeholder="locationExample">
+                    </div>
+                    <button class="btn" id="saveSettingsBtn" data-i18n="saveSettings">Save Settings</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="notification" id="notification">
+        <span id="notificationText">Notification message</span>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 Smart Assistant. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Multi-language support
+        const translations = {
+            en: {
+                dashboard: "Dashboard",
+                tasks: "Tasks",
+                notes: "Notes",
+                calendar: "Calendar",
+                reminders: "Reminders",
+                voiceAssistant: "Voice Assistant",
+                weather: "Weather",
+                settings: "Settings",
+                welcome: "Welcome to Smart Assistant",
+                welcomeMessage: "Your personal assistant to help you manage your daily tasks, notes, and schedule.",
+                quickStats: "Quick Stats",
+                pendingTasks: "Pending Tasks",
+                completedTasks: "Completed Tasks",
+                notes: "Notes",
+                upcomingEvents: "Upcoming Events",
+                todaySchedule: "Today's Schedule",
+                taskManager: "Task Manager",
+                enterTask: "Enter a new task...",
+                add: "Add",
+                noteTaking: "Note Taking",
+                noteTitle: "Note title...",
+                writeNote: "Write your note here...",
+                saveNote: "Save Note",
+                addEvent: "Add Event",
+                eventTitle: "Event title",
+                addReminder: "Add Reminder",
+                reminderText: "Reminder text",
+                clickToStart: "Click the microphone to start listening",
+                weatherForecast: "Weather Forecast",
+                loadingWeather: "Loading weather data...",
+                yourName: "Your Name:",
+                yourLocation: "Your Location (for weather):",
+                locationExample: "e.g., New York, London, Tokyo",
+                saveSettings: "Save Settings",
+                footerText: "© 2026 Smart Assistant. All rights reserved."
+            },
+            es: {
+                dashboard: "Panel de Control",
+                tasks: "Tareas",
+                notes: "Notas",
+                calendar: "Calendario",
+                reminders: "Recordatorios",
+                voiceAssistant: "Asistente de Voz",
+                weather: "Clima",
+                settings: "Configuración",
+                welcome: "Bienvenido a Smart Assistant",
+                welcomeMessage: "Tu asistente personal para ayudarte a gestionar tus tareas diarias, notas y horarios.",
+                quickStats: "Estadísticas Rápidas",
+                pendingTasks: "Tareas Pendientes",
+                completedTasks: "Tareas Completadas",
+                notes: "Notas",
+                upcomingEvents: "Próximos Eventos",
+                todaySchedule: "Horario de Hoy",
+                taskManager: "Gestor de Tareas",
+                enterTask: "Ingresa una nueva tarea...",
+                add: "Agregar",
+                noteTaking: "Tomar Notas",
+                noteTitle: "Título de la nota...",
+                writeNote: "Escribe tu nota aquí...",
+                saveNote: "Guardar Nota",
+                addEvent: "Agregar Evento",
+                eventTitle: "Título del evento",
+                addReminder: "Agregar Recordatorio",
+                reminderText: "Texto del recordatorio",
+                clickToStart: "Haz clic en el micrófono para empezar a escuchar",
+                weatherForecast: "Pronóstico del Clima",
+                loadingWeather: "Cargando datos del clima...",
+                yourName: "Tu Nombre:",
+                yourLocation: "Tu Ubicación (para el clima):",
+                locationExample: "ej. Ciudad de México, Madrid, Buenos Aires",
+                saveSettings: "Guardar Configuración",
+                footerText: "© 2026 Smart Assistant. Todos los derechos reservados."
+            },
+            // Additional languages would be added here
+            // For now, adding just English and Spanish for demonstration
+        };
+
+        // Language selector
+        document.getElementById('languageSelector').addEventListener('change', function() {
+            const lang = this.value;
+            updateLanguage(lang);
+        });
+
+        function updateLanguage(lang) {
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update all placeholder texts
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+        }
+
+        // Dark mode toggle
+        document.getElementById('darkModeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Navigation between sections
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.sidebar-menu a').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Hide all sections
+                document.querySelectorAll('.feature-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show the selected section
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Data storage (using localStorage for simplicity)
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let notes = JSON.parse(localStorage.getItem('notes')) || [];
+        let events = JSON.parse(localStorage.getItem('events')) || [];
+        let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+        let settings = JSON.parse(localStorage.getItem('settings')) || {};
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            localStorage.setItem('notes', JSON.stringify(notes));
+            localStorage.setItem('events', JSON.stringify(events));
+            localStorage.setItem('reminders', JSON.stringify(reminders));
+            localStorage.setItem('settings', JSON.stringify(settings));
+        }
+
+        // Notification system
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, duration);
+        }
+
+        // Task management
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                
+                li.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-index="${index}">
+                    <span class="task-text ${task.completed ? 'task-completed' : ''}">${task.text}</span>
+                    <button class="btn btn-danger" data-index="${index}"><i class="fas fa-trash"></i></button>
+                `;
+                
+                taskList.appendChild(li);
+            });
+            
+            // Update task counts
+            document.getElementById('pendingTasksCount').textContent = tasks.filter(t => !t.completed).length;
+            document.getElementById('completedTasksCount').textContent = tasks.filter(t => t.completed).length;
+            
+            // Add event listeners for task interactions
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    tasks[index].completed = this.checked;
+                    saveData();
+                    renderTasks();
+                    showNotification('Task updated');
+                });
+            });
+            
+            document.querySelectorAll('.btn-danger').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    tasks.splice(index, 1);
+                    saveData();
+                    renderTasks();
+                    showNotification('Task deleted');
+                });
+            });
+        }
+
+        document.getElementById('addTaskBtn').addEventListener('click', function() {
+            const taskInput = document.getElementById('taskInput');
+            const text = taskInput.value.trim();
+            
+            if (text) {
+                tasks.push({
+                    text: text,
+                    completed: false,
+                    createdAt: new Date()
+                });
+                
+                saveData();
+                renderTasks();
+                taskInput.value = '';
+                showNotification('Task added');
+            }
+        });
+
+        // Notes management
+        function renderNotes() {
+            const notesGrid = document.getElementById('notesGrid');
+            notesGrid.innerHTML = '';
+            
+            notes.forEach((note, index) => {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'note-card';
+                
+                noteCard.innerHTML = `
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    <div class="note-actions">
+                        <button class="edit-note" data-index="${index}"><i class="fas fa-edit"></i></button>
+                        <button class="delete-note" data-index="${index}"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                notesGrid.appendChild(noteCard);
+            });
+            
+            // Update notes count
+            document.getElementById('notesCount').textContent = notes.length;
+            
+            // Add event listeners for note actions
+            document.querySelectorAll('.delete-note').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    notes.splice(index, 1);
+                    saveData();
+                    renderNotes();
+                    showNotification('Note deleted');
+                });
+            });
+            
+            document.querySelectorAll('.edit-note').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const note = notes[index];
+                    
+                    document.getElementById('noteTitle').value = note.title;
+                    document.getElementById('noteContent').value = note.content;
+                    
+                    // Remove the note to be edited
+                    notes.splice(index, 1);
+                    saveData();
+                    renderNotes();
+                    showNotification('Note ready for editing');
+                });
+            });
+        }
+
+        document.getElementById('saveNoteBtn').addEventListener('click', function() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            
+            if (title && content) {
+                notes.push({
+                    title: title,
+                    content: content,
+                    createdAt: new Date()
+                });
+                
+                saveData();
+                renderNotes();
+                
+                // Clear the form
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                
+                showNotification('Note saved');
+            }
+        });
+
+        // Calendar and events
+        function renderCalendar() {
+            const calendarView = document.getElementById('calendarView');
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // Create calendar header (days of week)
+            const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let calendarHTML = '<div class="calendar-grid">';
+            
+            // Add day headers
+            daysOfWeek.forEach(day => {
+                calendarHTML += `<div class="calendar-header">${day}</div>`;
+            });
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div class="calendar-day"></div>';
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(currentYear, currentMonth, day);
+                const hasEvent = events.some(event => 
+                    new Date(event.dateTime).toDateString() === date.toDateString()
+                );
+                
+                const isToday = date.toDateString() === today.toDateString();
+                
+                calendarHTML += `
+                    <div class="calendar-day ${hasEvent ? 'event' : ''} ${isToday ? 'today' : ''}">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div>';
+            calendarView.innerHTML = calendarHTML;
+            
+            // Render today's events
+            renderTodayEvents();
+        }
+
+        function renderTodayEvents() {
+            const todayEventsList = document.getElementById('todayEventsList');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const todayEvents = events.filter(event => {
+                const eventDate = new Date(event.dateTime);
+                eventDate.setHours(0, 0, 0, 0);
+                return eventDate.getTime() === today.getTime();
+            });
+            
+            // Sort events by time
+            todayEvents.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+            
+            if (todayEvents.length === 0) {
+                todayEventsList.innerHTML = '<p data-i18n="noEventsToday">No events scheduled for today.</p>';
+            } else {
+                todayEventsList.innerHTML = '';
+                todayEvents.forEach(event => {
+                    const eventItem = document.createElement('div');
+                    eventItem.className = 'event-item';
+                    
+                    const eventTime = new Date(event.dateTime);
+                    const timeString = eventTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    
+                    eventItem.innerHTML = `
+                        <div class="event-time">${timeString}</div>
+                        <div>${event.title}</div>
+                    `;
+                    
+                    todayEventsList.appendChild(eventItem);
+                });
+            }
+            
+            // Update upcoming events count
+            const upcomingEvents = events.filter(event => new Date(event.dateTime) > new Date());
+            document.getElementById('upcomingEventsCount').textContent = upcomingEvents.length;
+        }
+
+        document.getElementById('addEventBtn').addEventListener('click', function() {
+            const title = document.getElementById('eventTitle').value.trim();
+            const dateTime = document.getElementById('eventDateTime').value;
+            
+            if (title && dateTime) {
+                events.push({
+                    title: title,
+                    dateTime: dateTime,
+                    createdAt: new Date()
+                });
+                
+                saveData();
+                renderCalendar();
+                
+                // Clear the form
+                document.getElementById('eventTitle').value = '';
+                document.getElementById('eventDateTime').value = '';
+                
+                showNotification('Event added');
+            }
+        });
+
+        // Reminders
+        function renderReminders() {
+            const remindersList = document.getElementById('remindersList');
+            remindersList.innerHTML = '';
+            
+            // Sort reminders by date
+            reminders.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+            
+            reminders.forEach((reminder, index) => {
+                const reminderItem = document.createElement('div');
+                reminderItem.className = 'event-item';
+                
+                const reminderTime = new Date(reminder.dateTime);
+                const timeString = reminderTime.toLocaleString();
+                
+                reminderItem.innerHTML = `
+                    <div class="event-time">${timeString}</div>
+                    <div>${reminder.text}</div>
+                    <button class="btn btn-danger" data-index="${index}" style="margin-top: 0.5rem;"><i class="fas fa-trash"></i></button>
+                `;
+                
+                remindersList.appendChild(reminderItem);
+            });
+            
+            // Add event listeners for delete buttons
+            document.querySelectorAll('#remindersList .btn-danger').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    reminders.splice(index, 1);
+                    saveData();
+                    renderReminders();
+                    showNotification('Reminder deleted');
+                });
+            });
+            
+            // Check for due reminders
+            checkDueReminders();
+        }
+
+        function checkDueReminders() {
+            const now = new Date();
+            
+            reminders.forEach((reminder, index) => {
+                const reminderTime = new Date(reminder.dateTime);
+                
+                if (reminderTime <= now && !reminder.notified) {
+                    showNotification(`Reminder: ${reminder.text}`, 5000);
+                    reminders[index].notified = true;
+                    saveData();
+                }
+            });
+        }
+
+        document.getElementById('addReminderBtn').addEventListener('click', function() {
+            const text = document.getElementById('reminderText').value.trim();
+            const dateTime = document.getElementById('reminderDateTime').value;
+            
+            if (text && dateTime) {
+                reminders.push({
+                    text: text,
+                    dateTime: dateTime,
+                    createdAt: new Date(),
+                    notified: false
+                });
+                
+                saveData();
+                renderReminders();
+                
+                // Clear the form
+                document.getElementById('reminderText').value = '';
+                document.getElementById('reminderDateTime').value = '';
+                
+                showNotification('Reminder added');
+            }
+        });
+
+        // Voice assistant (simulated)
+        document.getElementById('voiceToggle').addEventListener('click', function() {
+            const voiceStatus = document.getElementById('voiceStatus');
+            const voiceOutput = document.getElementById('voiceOutput');
+            
+            if (voiceStatus.textContent.includes('listening')) {
+                // Stop listening
+                voiceStatus.textContent = 'Click the microphone to start listening';
+                voiceOutput.innerHTML = '';
+            } else {
+                // Start listening (simulated)
+                voiceStatus.textContent = 'Listening... Speak now';
+                
+                // Simulate voice command processing
+                setTimeout(() => {
+                    const commands = [
+                        "Add a task: Buy groceries",
+                        "What's the weather like?",
+                        "Set a reminder for tomorrow at 3 PM",
+                        "Show my notes",
+                        "What's on my calendar today?"
+                    ];
+                    
+                    const randomCommand = commands[Math.floor(Math.random() * commands.length)];
+                    
+                    voiceOutput.innerHTML = `
+                        <div class="card" style="margin-top: 1rem;">
+                            <h3>Command Recognized:</h3>
+                            <p>${randomCommand}</p>
+                            <p><em>Voice assistant functionality would be fully implemented with a speech recognition API.</em></p>
+                        </div>
+                    `;
+                    
+                    voiceStatus.textContent = 'Click the microphone to start listening';
+                }, 2000);
+            }
+        });
+
+        // Weather information (simulated)
+        function updateWeather() {
+            const location = settings.location || 'New York';
+            const weatherInfo = document.getElementById('weatherInfo');
+            
+            // Simulate weather API call
+            setTimeout(() => {
+                const temperatures = [22, 25, 18, 30, 15, 28];
+                const conditions = ['Sunny', 'Cloudy', 'Rainy', 'Clear', 'Partly Cloudy'];
+                
+                const temp = temperatures[Math.floor(Math.random() * temperatures.length)];
+                const condition = conditions[Math.floor(Math.random() * conditions.length)];
+                
+                weatherInfo.innerHTML = `
+                    <div class="weather-icon">
+                        <i class="fas fa-${condition.toLowerCase().includes('sunny') ? 'sun' : 
+                                          condition.toLowerCase().includes('cloud') ? 'cloud' : 
+                                          condition.toLowerCase().includes('rain') ? 'cloud-rain' : 'cloud-sun'}"></i>
+                    </div>
+                    <div class="temperature">${temp}°C</div>
+                    <div class="weather-description">${condition}</div>
+                    <div class="location">${location}</div>
+                `;
+            }, 1000);
+        }
+
+        // Settings
+        document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+            const userName = document.getElementById('userName').value;
+            const userLocation = document.getElementById('userLocation').value;
+            
+            if (userName) settings.name = userName;
+            if (userLocation) settings.location = userLocation;
+            
+            saveData();
+            updateWeather();
+            showNotification('Settings saved');
+        });
+
+        // Initialize the application
+        function initApp() {
+            // Load settings
+            if (settings.name) {
+                document.getElementById('userName').value = settings.name;
+            }
+            
+            if (settings.location) {
+                document.getElementById('userLocation').value = settings.location;
+            }
+            
+            // Initialize all components
+            renderTasks();
+            renderNotes();
+            renderCalendar();
+            renderReminders();
+            updateWeather();
+            
+            // Check for due reminders periodically
+            setInterval(checkDueReminders, 60000); // Check every minute
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to your personal assistant!', 5000);
+            }, 1000);
+        }
+
+        // Start the app when the page loads
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>

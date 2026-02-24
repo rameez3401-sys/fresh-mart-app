@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, #4a6da7, #2a5298);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+            background: white;
+            color: #2a5298;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-controls button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background 0.3s;
+        }
+
+        .chat-controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 70%;
+            position: relative;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: #f5f5f5;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #777;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: #4a6da7;
+        }
+
+        .send-button {
+            background: #4a6da7;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .send-button:hover {
+            background: #2a5298;
+        }
+
+        .send-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border-radius: 18px;
+            align-self: flex-start;
+            max-width: 70%;
+            margin-bottom: 5px;
+            display: none;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        .settings-panel {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            width: 300px;
+            display: none;
+            z-index: 100;
+        }
+
+        .settings-panel h3 {
+            margin-bottom: 15px;
+            color: #2a5298;
+        }
+
+        .setting-option {
+            margin-bottom: 15px;
+        }
+
+        .setting-option label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .close-settings {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 20px 15px;
+        }
+
+        .suggestion {
+            background: #f0f5ff;
+            border: 1px solid #d1e0ff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .suggestion:hover {
+            background: #e3f2fd;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .settings-panel {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="logo">
+                <div class="logo-icon">AI</div>
+                <h2>AI Assistant</h2>
+            </div>
+            <div class="chat-controls">
+                <button id="settingsBtn">Settings</button>
+                <button id="clearBtn">Clear Chat</button>
+            </div>
+        </div>
+        
+        <div class="suggestions">
+            <div class="suggestion">What is artificial intelligence?</div>
+            <div class="suggestion">How does machine learning work?</div>
+            <div class="suggestion">Explain neural networks</div>
+            <div class="suggestion">What are the ethical concerns around AI?</div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                Hello! I'm your AI assistant. How can I help you today?
+                <div class="message-time">Just now</div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+        
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Type your message here..." autocomplete="off">
+            <button class="send-button" id="sendButton">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="settings-panel" id="settingsPanel">
+        <h3>Chat Settings</h3>
+        <div class="setting-option">
+            <label for="aiPersonality">AI Personality:</label>
+            <select id="aiPersonality">
+                <option value="friendly">Friendly Assistant</option>
+                <option value="professional">Professional Expert</option>
+                <option value="humorous">Humorous Companion</option>
+            </select>
+        </div>
+        <div class="setting-option">
+            <label for="responseLength">Response Length:</label>
+            <select id="responseLength">
+                <option value="short">Short</option>
+                <option value="medium" selected>Medium</option>
+                <option value="long">Long</option>
+            </select>
+        </div>
+        <div class="setting-option">
+            <label for="theme">Theme:</label>
+            <select id="theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+        <button class="close-settings" id="closeSettings">Close</button>
+    </div>
+
+    <script>
+        // DOM elements
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const closeSettings = document.getElementById('closeSettings');
+        const clearBtn = document.getElementById('clearBtn');
+        const suggestions = document.querySelectorAll('.suggestion');
+        const themeSelect = document.getElementById('theme');
+        
+        // Chat history
+        let conversationHistory = [];
+        
+        // AI response database
+        const aiResponses = {
+            "hello": ["Hello! How can I assist you today?", "Hi there! What can I help you with?", "Greetings! I'm here to help."],
+            "how are you": ["I'm just a program, but I'm functioning well! How can I help you?", "I don't have feelings, but I'm ready to assist!", "I'm doing great! What would you like to know?"],
+            "what is artificial intelligence": ["Artificial Intelligence (AI) refers to the simulation of human intelligence in machines that are programmed to think and learn like humans. The ideal characteristic of AI is its ability to rationalize and take actions that have the best chance of achieving a specific goal.", "AI is a branch of computer science that aims to create machines capable of intelligent behavior. It includes machine learning, natural language processing, robotics, and more.", "AI involves creating computer systems that can perform tasks typically requiring human intelligence, such as visual perception, speech recognition, and decision-making."],
+            "how does machine learning work": ["Machine learning is a subset of AI that enables systems to learn and improve from experience without being explicitly programmed. It uses algorithms to parse data, learn from it, and make predictions or decisions.", "Machine learning works by using statistical techniques to give computers the ability to 'learn' from data. This learning process involves identifying patterns and making decisions with minimal human intervention.", "At its core, machine learning uses algorithms to find patterns in data, which are then used to make predictions or decisions without human input for each specific case."],
+            "explain neural networks": ["Neural networks are computing systems inspired by the human brain's network of neurons. They consist of interconnected nodes (like neurons) that process information by responding to external inputs.", "A neural network is a series of algorithms that endeavors to recognize underlying relationships in a set of data through a process that mimics how the human brain operates.", "Neural networks are composed of layers of interconnected nodes. Each connection can transmit a signal to other nodes, and the network 'learns' by adjusting these connections based on the data it processes."],
+            "what are the ethical concerns around ai": ["Key ethical concerns include privacy issues, bias in algorithms, job displacement, autonomous weapons, and the potential for AI to be used in malicious ways.", "AI ethics covers issues like data privacy, algorithmic bias, transparency, accountability, and the impact of AI on employment and society at large.", "Ethical concerns with AI involve questions about privacy, fairness, transparency, safety, and the long-term impact of AI on human society and employment."],
+            "default": ["I'm not sure I understand. Could you rephrase your question?", "That's an interesting question. Could you provide more context?", "I don't have enough information to answer that. Try asking something else!"]
+        };
+        
+        // Initialize chat
+        function initChat() {
+            // Load saved conversation if available
+            const savedConversation = localStorage.getItem('aiChatHistory');
+            if (savedConversation) {
+                conversationHistory = JSON.parse(savedConversation);
+                renderConversationHistory();
+            }
+            
+            // Load saved settings
+            const savedSettings = localStorage.getItem('aiChatSettings');
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                document.getElementById('aiPersonality').value = settings.personality || 'friendly';
+                document.getElementById('responseLength').value = settings.responseLength || 'medium';
+                document.getElementById('theme').value = settings.theme || 'light';
+                applyTheme(settings.theme);
+            }
+        }
+        
+        // Render conversation history
+        function renderConversationHistory() {
+            chatMessages.innerHTML = '';
+            conversationHistory.forEach(msg => {
+                addMessageToChat(msg.text, msg.sender, msg.timestamp, false);
+            });
+            scrollToBottom();
+        }
+        
+        // Add message to chat
+        function addMessageToChat(text, sender, timestamp, saveToHistory = true) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.innerHTML = `${text}<div class="message-time">${formatTime(timestamp)}</div>`;
+            chatMessages.appendChild(messageDiv);
+            
+            if (saveToHistory) {
+                conversationHistory.push({ text, sender, timestamp });
+                localStorage.setItem('aiChatHistory', JSON.stringify(conversationHistory));
+            }
+            
+            scrollToBottom();
+        }
+        
+        // Format timestamp
+        function formatTime(timestamp) {
+            const now = new Date();
+            const messageTime = new Date(timestamp);
+            const diffInMinutes = Math.floor((now - messageTime) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'Just now';
+            if (diffInMinutes < 60) return `${diffInMinutes} min ago`;
+            
+            return messageTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // Scroll to bottom of chat
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'flex';
+            scrollToBottom();
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+        
+        // Generate AI response
+        function generateAIResponse(userMessage) {
+            const personality = document.getElementById('aiPersonality').value;
+            const responseLength = document.getElementById('responseLength').value;
+            
+            // Convert to lowercase for matching
+            const message = userMessage.toLowerCase();
+            
+            // Find the best matching response
+            let responseKey = "default";
+            for (const key in aiResponses) {
+                if (message.includes(key)) {
+                    responseKey = key;
+                    break;
+                }
+            }
+            
+            // Get responses for the key
+            const responses = aiResponses[responseKey] || aiResponses.default;
+            
+            // Select a random response
+            const randomIndex = Math.floor(Math.random() * responses.length);
+            let response = responses[randomIndex];
+            
+            // Adjust response based on length setting
+            if (responseLength === 'short') {
+                // Shorten response by taking first sentence
+                response = response.split('.')[0] + '.';
+            } else if (responseLength === 'long') {
+                // Make response longer by adding more information
+                response += " Would you like me to elaborate on any specific aspect?";
+            }
+            
+            // Adjust based on personality
+            if (personality === 'humorous') {
+                response = addHumor(response);
+            } else if (personality === 'professional') {
+                response = makeProfessional(response);
+            }
+            
+            return response;
+        }
+        
+        // Add humor to response
+        function addHumor(response) {
+            const jokes = [
+                " By the way, did you hear about the mathematician who's afraid of negative numbers? He'll stop at nothing to avoid them!",
+                " Speaking of which, why don't scientists trust atoms? Because they make up everything!",
+                " On a lighter note, I told my computer I needed a break, and it replied, 'Sorry, I can't compute that!'"
+            ];
+            
+            if (Math.random() > 0.7) { // 30% chance to add a joke
+                const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+                response += randomJoke;
+            }
+            
+            return response;
+        }
+        
+        // Make response more professional
+        function makeProfessional(response) {
+            const professionalPhrases = [
+                " Based on current understanding,",
+                " According to established research,",
+                " From a technical perspective,"
+            ];
+            
+            if (Math.random() > 0.5) { // 50% chance to add a professional phrase
+                const randomPhrase = professionalPhrases[Math.floor(Math.random() * professionalPhrases.length)];
+                response = randomPhrase + " " + response.charAt(0).toLowerCase() + response.slice(1);
+            }
+            
+            return response;
+        }
+        
+        // Send message
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message === '') return;
+            
+            // Add user message to chat
+            addMessageToChat(message, 'user', new Date());
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Generate and add AI response after a delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                const aiResponse = generateAIResponse(message);
+                addMessageToChat(aiResponse, 'ai', new Date());
+            }, 1000 + Math.random() * 2000); // Random delay between 1-3 seconds
+        }
+        
+        // Apply theme
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.style.background = 'linear-gradient(135deg, #0f1a2e, #1a2c4f)';
+                document.querySelector('.chat-container').style.backgroundColor = '#2d3748';
+                document.querySelector('.chat-container').style.color = '#e2e8f0';
+                document.querySelectorAll('.message').forEach(msg => {
+                    if (msg.classList.contains('user-message')) {
+                        msg.style.background = '#4a5568';
+                        msg.style.color = '#e2e8f0';
+                    } else {
+                        msg.style.background = '#4a5568';
+                        msg.style.color = '#e2e8f0';
+                    }
+                });
+                document.querySelector('.chat-input').style.backgroundColor = '#4a5568';
+                document.querySelector('.chat-input').style.color = '#e2e8f0';
+                document.querySelector('.chat-input').style.borderColor = '#718096';
+            } else {
+                document.body.style.background = 'linear-gradient(135deg, #1e3c72, #2a5298)';
+                document.querySelector('.chat-container').style.backgroundColor = '#fff';
+                document.querySelector('.chat-container').style.color = '#333';
+                document.querySelectorAll('.message').forEach(msg => {
+                    if (msg.classList.contains('user-message')) {
+                        msg.style.background = '#e3f2fd';
+                        msg.style.color = '#333';
+                    } else {
+                        msg.style.background = '#f5f5f5';
+                        msg.style.color = '#333';
+                    }
+                });
+                document.querySelector('.chat-input').style.backgroundColor = '#fff';
+                document.querySelector('.chat-input').style.color = '#333';
+                document.querySelector('.chat-input').style.borderColor = '#ddd';
+            }
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        settingsBtn.addEventListener('click', () => {
+            settingsPanel.style.display = 'block';
+        });
+        
+        closeSettings.addEventListener('click', () => {
+            settingsPanel.style.display = 'none';
+            
+            // Save settings
+            const settings = {
+                personality: document.getElementById('aiPersonality').value,
+                responseLength: document.getElementById('responseLength').value,
+                theme: document.getElementById('theme').value
+            };
+            localStorage.setItem('aiChatSettings', JSON.stringify(settings));
+            
+            // Apply theme if changed
+            applyTheme(settings.theme);
+        });
+        
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear the chat history?')) {
+                conversationHistory = [];
+                localStorage.removeItem('aiChatHistory');
+                renderConversationHistory();
+                
+                // Add welcome message
+                addMessageToChat("Hello! I'm your AI assistant. How can I help you today?", 'ai', new Date());
+            }
+        });
+        
+        suggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', () => {
+                chatInput.value = suggestion.textContent;
+                sendMessage();
+            });
+        });
+        
+        themeSelect.addEventListener('change', () => {
+            applyTheme(themeSelect.value);
+        });
+        
+        // Initialize the chat
+        initChat();
+    </script>
+</body>
+</html>

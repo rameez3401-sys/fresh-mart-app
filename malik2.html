@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Language Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        .translator-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .language-selector label {
+            color: #4a5568;
+            font-weight: 500;
+            min-width: 60px;
+        }
+        
+        select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+        
+        .swap-button {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: center;
+        }
+        
+        .swap-button:hover {
+            background-color: #5a6fd8;
+            transform: scale(1.05);
+        }
+        
+        .text-areas {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .text-area-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+        
+        .text-area-container label {
+            color: #4a5568;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        textarea {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            resize: none;
+            outline: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+        
+        textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+        
+        .translate-button-container {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .translate-button {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .translate-button:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .translation-result {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border: 1px solid #e2e8f0;
+            min-height: 60px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .text-areas {
+                flex-direction: column;
+            }
+            
+            .translator-controls {
+                flex-direction: column;
+            }
+            
+            .swap-button {
+                align-self: center;
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Personal Language Translator</h1>
+        
+        <div class="translator-controls">
+            <div class="language-selector">
+                <label for="source-lang">From:</label>
+                <select id="source-lang"></select>
+            </div>
+            
+            <button class="swap-button" id="swap-languages">
+                ↔
+            </button>
+            
+            <div class="language-selector">
+                <label for="target-lang">To:</label>
+                <select id="target-lang"></select>
+            </div>
+        </div>
+        
+        <div class="text-areas">
+            <div class="text-area-container">
+                <label for="source-text">Text to translate:</label>
+                <textarea id="source-text" placeholder="Enter text to translate..."></textarea>
+                <div class="char-count" id="source-char-count">0/5000</div>
+            </div>
+            
+            <div class="text-area-container">
+                <label for="target-text">Translation:</label>
+                <textarea id="target-text" placeholder="Translation will appear here..." readonly></textarea>
+                <div class="char-count" id="target-char-count">0/5000</div>
+            </div>
+        </div>
+        
+        <div class="translate-button-container">
+            <button class="translate-button" id="translate-btn">
+                Translate
+            </button>
+        </div>
+        
+        <div class="loading" id="loading">
+            Translating...
+        </div>
+    </div>
+
+    <script>
+        // A simplified translation function that mimics real translation
+        // In a real app, you would use an API like Google Translate
+        function translateText(text, sourceLang, targetLang) {
+            // Simple word mapping for demonstration
+            const wordMap = {
+                'en': {
+                    'hello': {
+                        'es': 'hola',
+                        'fr': 'bonjour',
+                        'de': 'hallo',
+                        'it': 'ciao',
+                        'pt': 'olá',
+                        'ru': 'привет',
+                        'zh': '你好',
+                        'ja': 'こんにちは',
+                        'ko': '안녕하세요',
+                        'ar': 'مرحبا'
+                    },
+                    'world': {
+                        'es': 'mundo',
+                        'fr': 'monde',
+                        'de': 'welt',
+                        'it': 'mondo',
+                        'pt': 'mundo',
+                        'ru': 'мир',
+                        'zh': '世界',
+                        'ja': '世界',
+                        'ko': '세계',
+                        'ar': 'عالم'
+                    },
+                    'goodbye': {
+                        'es': 'adiós',
+                        'fr': 'au revoir',
+                        'de': 'auf wiedersehen',
+                        'it': 'arrivederci',
+                        'pt': 'adeus',
+                        'ru': 'до свидания',
+                        'zh': '再见',
+                        'ja': 'さようなら',
+                        'ko': '안녕',
+                        'ar': 'مع السلامة'
+                    }
+                }
+            };
+            
+            // Split text into words and translate each if possible
+            const words = text.toLowerCase().split(' ');
+            const translatedWords = words.map(word => {
+                if (wordMap[sourceLang] && wordMap[sourceLang][word] && wordMap[sourceLang][word][targetLang]) {
+                    return wordMap[sourceLang][word][targetLang];
+                }
+                // If no translation found, return the original word
+                return word;
+            });
+            
+            return translatedWords.join(' ');
+        }
+        
+        // Language options
+        const languages = [
+            { code: 'auto', name: 'Auto Detect' },
+            { code: 'en', name: 'English' },
+            { code: 'es', name: 'Spanish' },
+            { code: 'fr', name: 'French' },
+            { code: 'de', name: 'German' },
+            { code: 'it', name: 'Italian' },
+            { code: 'pt', name: 'Portuguese' },
+            { code: 'ru', name: 'Russian' },
+            { code: 'zh', name: 'Chinese' },
+            { code: 'ja', name: 'Japanese' },
+            { code: 'ko', name: 'Korean' },
+            { code: 'ar', name: 'Arabic' },
+            { code: 'hi', name: 'Hindi' },
+            { code: 'tr', name: 'Turkish' },
+            { code: 'nl', name: 'Dutch' },
+            { code: 'pl', name: 'Polish' },
+            { code: 'sv', name: 'Swedish' }
+        ];
+        
+        // DOM elements
+        const sourceLangSelect = document.getElementById('source-lang');
+        const targetLangSelect = document.getElementById('target-lang');
+        const swapButton = document.getElementById('swap-languages');
+        const sourceText = document.getElementById('source-text');
+        const targetText = document.getElementById('target-text');
+        const translateButton = document.getElementById('translate-btn');
+        const loadingIndicator = document.getElementById('loading');
+        const sourceCharCount = document.getElementById('source-char-count');
+        const targetCharCount = document.getElementById('target-char-count');
+        
+        // Populate language dropdowns
+        languages.forEach(lang => {
+            const option1 = document.createElement('option');
+            option1.value = lang.code;
+            option1.textContent = lang.name;
+            sourceLangSelect.appendChild(option1);
+            
+            if (lang.code !== 'auto') {
+                const option2 = document.createElement('option');
+                option2.value = lang.code;
+                option2.textContent = lang.name;
+                targetLangSelect.appendChild(option2);
+            }
+        });
+        
+        // Set default languages
+        sourceLangSelect.value = 'auto';
+        targetLangSelect.value = 'es';
+        
+        // Character count updates
+        sourceText.addEventListener('input', () => {
+            const count = sourceText.value.length;
+            sourceCharCount.textContent = `${count}/5000`;
+            
+            if (count > 5000) {
+                sourceCharCount.style.color = '#e53e3e';
+            } else {
+                sourceCharCount.style.color = '#a0aec0';
+            }
+        });
+        
+        targetText.addEventListener('input', () => {
+            const count = targetText.value.length;
+            targetCharCount.textContent = `${count}/5000`;
+            
+            if (count > 5000) {
+                targetCharCount.style.color = '#e53e3e';
+            } else {
+                targetCharCount.style.color = '#a0aec0';
+            }
+        });
+        
+        // Swap languages function
+        swapButton.addEventListener('click', () => {
+            const sourceLang = sourceLangSelect.value;
+            const targetLang = targetLangSelect.value;
+            
+            // Swap the selected languages
+            sourceLangSelect.value = targetLang;
+            targetLangSelect.value = sourceLang === 'auto' ? 'en' : sourceLang;
+            
+            // Also swap the text content
+            const sourceTextValue = sourceText.value;
+            sourceText.value = targetText.value;
+            targetText.value = sourceTextValue;
+            
+            // Update character counts
+            sourceText.dispatchEvent(new Event('input'));
+            targetText.dispatchEvent(new Event('input'));
+        });
+        
+        // Translate function
+        translateButton.addEventListener('click', () => {
+            const textToTranslate = sourceText.value.trim();
+            
+            if (!textToTranslate) {
+                alert('Please enter some text to translate.');
+                return;
+            }
+            
+            if (textToTranslate.length > 5000) {
+                alert('Text is too long. Maximum 5000 characters allowed.');
+                return;
+            }
+            
+            const sourceLang = sourceLangSelect.value;
+            const targetLang = targetLangSelect.value;
+            
+            if (sourceLang === targetLang) {
+                alert('Source and target languages cannot be the same.');
+                return;
+            }
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            translateButton.disabled = true;
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // In a real application, you would call a translation API here
+                // For now, we'll use our simple translation function
+                let detectedSourceLang = sourceLang;
+                
+                if (sourceLang === 'auto') {
+                    // Simple language detection (very basic)
+                    detectedSourceLang = 'en'; // Default to English for demo
+                }
+                
+                const translatedText = translateText(textToTranslate, detectedSourceLang, targetLang);
+                
+                // Display the result
+                targetText.value = translatedText;
+                targetText.dispatchEvent(new Event('input'));
+                
+                // Hide loading indicator
+                loadingIndicator.style.display = 'none';
+                translateButton.disabled = false;
+            }, 1000);
+        });
+        
+        // Auto-translate on Enter key (Ctrl+Enter)
+        sourceText.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                translateButton.click();
+            }
+        });
+    </script>
+</body>
+</html>
